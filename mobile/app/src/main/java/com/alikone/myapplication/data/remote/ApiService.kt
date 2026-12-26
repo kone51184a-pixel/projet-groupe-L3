@@ -6,6 +6,7 @@ import com.alikone.myapplication.data.model.Emprunt
 import com.alikone.myapplication.data.model.Lecteur
 import com.alikone.myapplication.data.model.Livre
 import com.alikone.myapplication.data.model.LoginRequest
+import com.alikone.myapplication.data.model.NouvelEmpruntRequest
 import com.alikone.myapplication.data.model.RegisterRequest
 import com.alikone.myapplication.data.model.User
 import retrofit2.Response
@@ -50,4 +51,10 @@ interface ApiService {
 
     @GET("emprunts/retards")
     suspend fun retards(): Response<ApiResponse<List<Emprunt>>>
+
+    @POST("emprunts")
+    suspend fun creerEmprunt(@Body body: NouvelEmpruntRequest): Response<ApiResponse<Emprunt>>
+
+    @POST("emprunts/{id}/retour")
+    suspend fun retournerEmprunt(@Path("id") id: Int): Response<ApiResponse<Emprunt>>
 }

@@ -15,6 +15,9 @@ import com.alikone.myapplication.ui.accueil.AccueilScreen
 import com.alikone.myapplication.ui.auth.AuthViewModel
 import com.alikone.myapplication.ui.auth.EcranTestConnexion
 import com.alikone.myapplication.ui.commun.EcranAFaire
+import com.alikone.myapplication.ui.emprunts.EmpruntsScreen
+import com.alikone.myapplication.ui.emprunts.HistoriqueScreen
+import com.alikone.myapplication.ui.emprunts.RetardsScreen
 
 /**
  * Plan de navigation de toute l'application.
@@ -58,8 +61,9 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
         ) { EcranAFaire("Détail du livre", "M5") }
         composable(Routes.LECTEURS) { EcranAFaire("Lecteurs", "M5") }
 
-        composable(Routes.EMPRUNTS) { EcranAFaire("Emprunts", "M1") }
-        composable(Routes.HISTORIQUE) { EcranAFaire("Historique", "M1") }
-        composable(Routes.RETARDS) { EcranAFaire("Retards", "M1") }
+        // Ecrans M1 : Emprunts en cours, Historique et Retards
+        composable(Routes.EMPRUNTS) { EmpruntsScreen(onRetour = { navController.popBackStack() }) }
+        composable(Routes.HISTORIQUE) { HistoriqueScreen(onRetour = { navController.popBackStack() }) }
+        composable(Routes.RETARDS) { RetardsScreen(onRetour = { navController.popBackStack() }) }
     }
 }

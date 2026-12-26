@@ -42,3 +42,10 @@ data class Emprunt(
     val statut: String? = null,            // ex. "en_cours", "rendu", "en_retard"
     @SerializedName("en_retard") val enRetard: Boolean? = null
 )
+
+/** Corps envoye a POST /api/emprunts */
+data class NouvelEmpruntRequest(
+    @SerializedName("livre_id") val livreId: Int,
+    @SerializedName("lecteur_id") val lecteurId: Int,
+    @SerializedName("date_retour_prevue") val dateRetourPrevue: String
+)
