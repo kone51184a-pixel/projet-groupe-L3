@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Acces reseau pour appeler l'API Laravel (HTTP local autorise par network_security_config) -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application

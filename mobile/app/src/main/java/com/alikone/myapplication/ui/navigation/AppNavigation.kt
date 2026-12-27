@@ -2,7 +2,10 @@ package com.alikone.myapplication.ui.navigation
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -27,23 +30,14 @@ import com.alikone.myapplication.ui.catalogue.BookDetailScreen
 import com.alikone.myapplication.ui.catalogue.BookDetailViewModel
 import com.alikone.myapplication.ui.catalogue.CatalogueScreen
 import com.alikone.myapplication.ui.catalogue.CatalogueViewModel
+import com.alikone.myapplication.ui.emprunts.EmpruntsScreen
+import com.alikone.myapplication.ui.emprunts.HistoriqueScreen
+import com.alikone.myapplication.ui.emprunts.RetardsScreen
 import com.alikone.myapplication.ui.lecteurs.LecteurDetailScreen
 import com.alikone.myapplication.ui.lecteurs.LecteurDetailViewModel
 import com.alikone.myapplication.ui.lecteurs.LecteursScreen
 import com.alikone.myapplication.ui.lecteurs.LecteursViewModel
 import kotlinx.coroutines.launch
-
-object Routes {
-    const val LOGIN = "login"
-    const val REGISTER = "register"
-    const val CATALOGUE = "catalogue"
-    const val LECTEURS = "lecteurs"
-    const val LIVRE_DETAIL = "livre/{livreId}"
-    const val LECTEUR_DETAIL = "lecteur/{lecteurId}"
-
-    fun livreDetail(id: Long) = "livre/$id"
-    fun lecteurDetail(id: Long) = "lecteur/$id"
-}
 
 @Composable
 fun LibraryApp(container: AppContainer) {
@@ -151,6 +145,42 @@ fun LibraryApp(container: AppContainer) {
             )
         }
 
+        composable(Routes.EMPRUNTS) {
+            EmpruntsScreen(
+                onRetour = { navController.popBackStack() },
+                bottomBar = {
+                    LibraryBottomBar(
+                        currentRoute = Routes.EMPRUNTS,
+                        onNavigate = navigateToTab,
+                    )
+                },
+            )
+        }
+
+        composable(Routes.HISTORIQUE) {
+            HistoriqueScreen(
+                onRetour = { navController.popBackStack() },
+                bottomBar = {
+                    LibraryBottomBar(
+                        currentRoute = Routes.HISTORIQUE,
+                        onNavigate = navigateToTab,
+                    )
+                },
+            )
+        }
+
+        composable(Routes.RETARDS) {
+            RetardsScreen(
+                onRetour = { navController.popBackStack() },
+                bottomBar = {
+                    LibraryBottomBar(
+                        currentRoute = Routes.RETARDS,
+                        onNavigate = navigateToTab,
+                    )
+                },
+            )
+        }
+
         composable(
             route = Routes.LIVRE_DETAIL,
             arguments = listOf(navArgument("livreId") { type = NavType.LongType }),
@@ -204,6 +234,24 @@ fun LibraryBottomBar(
             onClick = { onNavigate(Routes.LECTEURS) },
             icon = { Icon(Icons.Filled.Person, contentDescription = null) },
             label = { Text("Lecteurs") },
+        )
+        NavigationBarItem(
+            selected = currentRoute == Routes.EMPRUNTS,
+            onClick = { onNavigate(Routes.EMPRUNTS) },
+            icon = { Icon(Icons.Filled.DateRange, contentDescription = null) },
+            label = { Text("Emprunts") },
+        )
+        NavigationBarItem(
+            selected = currentRoute == Routes.HISTORIQUE,
+            onClick = { onNavigate(Routes.HISTORIQUE) },
+            icon = { Icon(Icons.Filled.Info, contentDescription = null) },
+            label = { Text("Historique") },
+        )
+        NavigationBarItem(
+            selected = currentRoute == Routes.RETARDS,
+            onClick = { onNavigate(Routes.RETARDS) },
+            icon = { Icon(Icons.Filled.Warning, contentDescription = null) },
+            label = { Text("Retards") },
         )
     }
 }

@@ -11,7 +11,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val container = AppContainer(applicationContext)
+        val container = AppContainer.get(applicationContext)
         setContent {
             MyApplicationTheme {
                 LibraryApp(container = container)
