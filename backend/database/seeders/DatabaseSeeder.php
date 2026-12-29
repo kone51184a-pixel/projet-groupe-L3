@@ -21,5 +21,15 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        // Données M2 : gestion de bibliothèque
+        $this->call([
+            CategoriesSeeder::class,
+            AuteursSeeder::class,
+            LecteursSeeder::class,
+            BibliothecairesSeeder::class,
+            LivresSeeder::class,
+            EmpruntsSeeder::class,
+        ]);
     }
 }
