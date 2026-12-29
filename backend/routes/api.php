@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\EmpruntController;
+use App\Http\Middleware\EnsureBibliothecaire;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -21,6 +23,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    // Les routes protegees des autres membres viendront ici
-    // (livres, lecteurs, emprunts...).
+    Route::middleware(EnsureBibliothecaire::class)->group(function () {
+        Route::get('/emprunts', [EmpruntController::class, 'index']);
+        Route::get('/emprunts/retards', [EmpruntController::class, 'retards']);
+        Route::post('/emprunts', [EmpruntController::class, 'store']);
+        Route::post('/emprunts/{id}/retour', [EmpruntController::class, 'retourner']);
+    });
+
+    Route::get('/lecteurs/{id}/emprunts', [EmpruntController::class, 'historiqueLecteur']);
 });
