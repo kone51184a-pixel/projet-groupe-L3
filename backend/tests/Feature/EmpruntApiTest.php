@@ -11,6 +11,7 @@ use App\Models\Livre;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -196,7 +197,6 @@ class EmpruntApiTest extends TestCase
         $this->postJson('/api/emprunts', [
             'livre_id' => $livre->id,
             'lecteur_id' => $lecteur->id,
-            'date_retour_prevue' => '2030-01-01',
         ])->assertStatus(409)->assertJsonPath('success', false);
 
         $this->assertSame($before, Emprunt::count());
@@ -236,7 +236,7 @@ class EmpruntApiTest extends TestCase
         ])->assertStatus(409)->assertJsonPath('success', false);
     }
 
-    public function test_creation_reussie_avec_date_client_ignoree(): void
+    public function test_creation_reussie_date_par_defaut_14_jours_et_date_emprunt_ignoree(): void
     {
         $bibliothecaire = $this->creerBibliothecaire();
         Sanctum::actingAs($this->creerUser('bibliothecaire', $bibliothecaire->email));
@@ -248,7 +248,6 @@ class EmpruntApiTest extends TestCase
             'livre_id' => $livre->id,
             'lecteur_id' => $lecteur->id,
             'date_emprunt' => '2020-01-01',
-            'date_retour_prevue' => '2030-01-01',
             'bibliothecaire_id' => 999999,
         ]);
 
@@ -267,6 +266,103 @@ class EmpruntApiTest extends TestCase
         $this->assertSame($bibliothecaire->id, $emprunt->bibliothecaire_id);
         $this->assertSame('2026-06-15', $emprunt->date_emprunt->toDateString());
         $this->assertSame('2026-06-29', $emprunt->date_retour_prevue->toDateString());
+    }
+
+    public function test_creation_avec_date_personnalisee_valide(): void
+    {
+        $bibliothecaire = $this->creerBibliothecaire();
+        Sanctum::actingAs($this->creerUser('bibliothecaire', $bibliothecaire->email));
+
+        $livre7 = $this->creerLivre(2);
+        $lecteur7 = $this->creerLecteur();
+        $this->postJson('/api/emprunts', [
+            'livre_id' => $livre7->id,
+            'lecteur_id' => $lecteur7->id,
+            'date_retour_prevue' => '2026-06-22',
+        ])->assertCreated()
+            ->assertJsonPath('data.date_retour_prevue', '2026-06-22');
+
+        $livre21 = $this->creerLivre(2);
+        $lecteur21 = $this->creerLecteur();
+        $this->postJson('/api/emprunts', [
+            'livre_id' => $livre21->id,
+            'lecteur_id' => $lecteur21->id,
+            'date_retour_prevue' => '2026-07-06',
+        ])->assertCreated()
+            ->assertJsonPath('data.date_retour_prevue', '2026-07-06');
+
+        $this->assertSame(2, Emprunt::count());
+    }
+
+    public function test_creation_refusee_si_date_retour_prevue_passee(): void
+    {
+        $bibliothecaire = $this->creerBibliothecaire();
+        Sanctum::actingAs($this->creerUser('bibliothecaire', $bibliothecaire->email));
+
+        $livre = $this->creerLivre(2);
+        $lecteur = $this->creerLecteur();
+
+        foreach (['2026-06-14', '2026-06-15'] as $date) {
+            $this->postJson('/api/emprunts', [
+                'livre_id' => $livre->id,
+                'lecteur_id' => $lecteur->id,
+                'date_retour_prevue' => $date,
+            ])->assertStatus(422)->assertJsonValidationErrors('date_retour_prevue');
+        }
+
+        $this->assertSame(0, Emprunt::count());
+    }
+
+    public function test_creation_refusee_si_date_retour_prevue_au_dela_de_30_jours(): void
+    {
+        $bibliothecaire = $this->creerBibliothecaire();
+        Sanctum::actingAs($this->creerUser('bibliothecaire', $bibliothecaire->email));
+
+        $livre = $this->creerLivre(2);
+        $lecteur = $this->creerLecteur();
+
+        $this->postJson('/api/emprunts', [
+            'livre_id' => $livre->id,
+            'lecteur_id' => $lecteur->id,
+            'date_retour_prevue' => '2026-07-16',
+        ])->assertStatus(422)->assertJsonValidationErrors('date_retour_prevue');
+
+        $this->assertSame(0, Emprunt::count());
+    }
+
+    public function test_seeder_bibliothecaire_est_idempotent(): void
+    {
+        $this->seed();
+        $this->seed();
+
+        $this->assertSame(1, User::where('email', 'sophie.bernard@bibliotheque.fr')->count());
+        $this->assertSame(1, User::where('email', 'test@example.com')->count());
+        $this->assertTrue(Bibliothecaire::where('email', 'sophie.bernard@bibliotheque.fr')->exists());
+
+        $user = User::where('email', 'sophie.bernard@bibliotheque.fr')->firstOrFail();
+        $this->assertSame('bibliothecaire', $user->role);
+        $this->assertTrue(Hash::check('password123', $user->password));
+    }
+
+    public function test_authentification_du_bibliothecaire_seede(): void
+    {
+        $this->seed();
+
+        $response = $this->postJson('/api/login', [
+            'email' => 'sophie.bernard@bibliotheque.fr',
+            'password' => 'password123',
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.user.role', 'bibliothecaire');
+
+        $token = $response->json('data.token');
+        $this->assertNotEmpty($token);
+
+        $this->withHeader('Authorization', 'Bearer '.$token)
+            ->getJson('/api/emprunts')
+            ->assertOk();
     }
 
     public function test_lecteur_voit_son_propre_historique(): void
@@ -305,7 +401,6 @@ class EmpruntApiTest extends TestCase
         $this->postJson('/api/emprunts', [
             'livre_id' => $livre->id,
             'lecteur_id' => $lecteur->id,
-            'date_retour_prevue' => '2030-01-01',
             'bibliothecaire_id' => 999999,
         ])->assertStatus(422)
             ->assertJsonPath('success', false)

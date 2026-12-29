@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,12 +16,14 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'test@example.com'],
+            [
+                'name' => 'Test User',
+                'password' => Hash::make('password'),
+                'role' => 'lecteur',
+            ]
+        );
 
         // Données M2 : gestion de bibliothèque
         $this->call([
@@ -31,5 +34,14 @@ class DatabaseSeeder extends Seeder
             LivresSeeder::class,
             EmpruntsSeeder::class,
         ]);
+
+        User::firstOrCreate(
+            ['email' => 'sophie.bernard@bibliotheque.fr'],
+            [
+                'name' => 'Sophie Bernard',
+                'password' => Hash::make('password123'),
+                'role' => 'bibliothecaire',
+            ]
+        );
     }
 }

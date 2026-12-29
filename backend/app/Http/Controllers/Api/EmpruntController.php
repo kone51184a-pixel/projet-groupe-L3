@@ -80,15 +80,26 @@ class EmpruntController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        $aujourdhui = Carbon::today();
+
         $data = $request->validate([
             'livre_id' => ['required', 'integer', 'exists:livres,id'],
             'lecteur_id' => ['required', 'integer', 'exists:lecteurs,id'],
+            'date_retour_prevue' => [
+                'nullable',
+                'date_format:Y-m-d',
+                'after_or_equal:'.$aujourdhui->copy()->addDay()->toDateString(),
+                'before_or_equal:'.$aujourdhui->copy()->addDays(30)->toDateString(),
+            ],
         ]);
 
-        $resultat = DB::transaction(function () use ($data, $request) {
+        $dateRetourPrevue = isset($data['date_retour_prevue'])
+            ? Carbon::parse($data['date_retour_prevue'])->toDateString()
+            : $aujourdhui->copy()->addDays(14)->toDateString();
+
+        $resultat = DB::transaction(function () use ($data, $request, $aujourdhui, $dateRetourPrevue) {
             $livre = Livre::whereKey($data['livre_id'])->lockForUpdate()->firstOrFail();
             $lecteur = Lecteur::findOrFail($data['lecteur_id']);
-            $aujourdhui = Carbon::today();
 
             $empruntsEnCours = Emprunt::where('livre_id', $livre->id)
                 ->whereNull('date_retour')
@@ -135,7 +146,7 @@ class EmpruntController extends Controller
 
             $emprunt = Emprunt::create([
                 'date_emprunt' => $aujourdhui->toDateString(),
-                'date_retour_prevue' => $aujourdhui->copy()->addDays(14)->toDateString(),
+                'date_retour_prevue' => $dateRetourPrevue,
                 'date_retour' => null,
                 'lecteur_id' => $lecteur->id,
                 'livre_id' => $livre->id,
