@@ -19,14 +19,13 @@ class AuthController extends Controller
             'name'     => ['required', 'string', 'max:255'],
             'email'    => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role'     => ['nullable', 'in:bibliothecaire,lecteur'],
         ]);
 
         $user = User::create([
             'name'     => $data['name'],
             'email'    => $data['email'],
             'password' => $data['password'],          // hache automatiquement (cast "hashed")
-            'role'     => $data['role'] ?? 'lecteur',
+            'role'     => 'lecteur',
         ]);
 
         $token = $user->createToken('mobile')->plainTextToken;
