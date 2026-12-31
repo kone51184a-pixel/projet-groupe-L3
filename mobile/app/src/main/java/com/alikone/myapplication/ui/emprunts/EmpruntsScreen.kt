@@ -37,7 +37,11 @@ import com.alikone.myapplication.ui.commun.EtatEcran
 
 /** Ecran "Emprunts en cours" : liste, recherche, retour d'un livre et nouvel emprunt. */
 @Composable
-fun EmpruntsScreen(onRetour: () -> Unit, vm: EmpruntsViewModel = viewModel()) {
+fun EmpruntsScreen(
+    onRetour: () -> Unit,
+    bottomBar: @Composable () -> Unit = {},
+    vm: EmpruntsViewModel = viewModel(),
+) {
     val etat by vm.etat.collectAsState()
     val message by vm.message.collectAsState()
     val snackbar = remember { SnackbarHostState() }
@@ -51,6 +55,7 @@ fun EmpruntsScreen(onRetour: () -> Unit, vm: EmpruntsViewModel = viewModel()) {
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         topBar = { BarreEcran("Emprunts en cours", onRetour) },
+        bottomBar = bottomBar,
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             ExtendedFloatingActionButton(onClick = { vm.chargerChoix(); afficherNouveau = true }) { Text("+  Nouvel emprunt") }
@@ -64,6 +69,7 @@ fun EmpruntsScreen(onRetour: () -> Unit, vm: EmpruntsViewModel = viewModel()) {
                         listOfNotNull(it.lecteur?.nom, it.lecteur?.prenom).joinToString(" ").contains(recherche, ignoreCase = true)
                 }
                 Column {
+                    BandeauDonneesTest()
                     OutlinedTextField(
                         value = recherche, onValueChange = { recherche = it },
                         label = { Text("Rechercher un livre ou un lecteur") }, singleLine = true,

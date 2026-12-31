@@ -29,8 +29,10 @@ class AuthRepository(
     }
 
     private fun enregistrer(auth: AuthData) {
+        session.utilisateurId = auth.user.id
         session.token = auth.token
         session.nomUtilisateur = auth.user.name
+        session.email = auth.user.email
         session.role = auth.user.role
     }
 }

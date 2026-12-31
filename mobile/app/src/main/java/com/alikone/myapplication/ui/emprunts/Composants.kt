@@ -15,6 +15,7 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,10 +25,28 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.alikone.myapplication.data.model.Emprunt
+import com.alikone.myapplication.data.remote.Config
 import com.alikone.myapplication.ui.commun.Dates
 
 private val Vert = Color(0xFF2E7D32)
 private val Orange = Color(0xFFB26A00)
+
+/** Bandeau affiche uniquement quand les emprunts utilisent les donnees de test. */
+@Composable
+fun BandeauDonneesTest(modifier: Modifier = Modifier) {
+    if (!Config.DONNEES_DE_TEST) return
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+    ) {
+        Text(
+            text = "Mode démonstration : emprunts fictifs (API M4 non branchée).",
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            style = MaterialTheme.typography.labelMedium,
+        )
+    }
+}
 
 /** Barre du haut avec un bouton retour (sans dependance d'icones). */
 @OptIn(ExperimentalMaterial3Api::class)

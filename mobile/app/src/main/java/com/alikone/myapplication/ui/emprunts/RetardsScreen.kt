@@ -30,7 +30,11 @@ import com.alikone.myapplication.ui.commun.EtatEcran
 
 /** Suivi des retards : resume en haut, puis les emprunts en retard (le plus en retard d'abord). */
 @Composable
-fun RetardsScreen(onRetour: () -> Unit, vm: EmpruntsViewModel = viewModel()) {
+fun RetardsScreen(
+    onRetour: () -> Unit,
+    bottomBar: @Composable () -> Unit = {},
+    vm: EmpruntsViewModel = viewModel(),
+) {
     val etat by vm.etat.collectAsState()
     val message by vm.message.collectAsState()
     val snackbar = remember { SnackbarHostState() }
@@ -39,6 +43,7 @@ fun RetardsScreen(onRetour: () -> Unit, vm: EmpruntsViewModel = viewModel()) {
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         topBar = { BarreEcran("Retards", onRetour) },
+        bottomBar = bottomBar,
         snackbarHost = { SnackbarHost(snackbar) }
     ) { padding ->
         Box(Modifier.padding(padding)) {
@@ -48,6 +53,7 @@ fun RetardsScreen(onRetour: () -> Unit, vm: EmpruntsViewModel = viewModel()) {
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    item { BandeauDonneesTest() }
                     item {
                         Card(
                             Modifier.fillMaxWidth(),

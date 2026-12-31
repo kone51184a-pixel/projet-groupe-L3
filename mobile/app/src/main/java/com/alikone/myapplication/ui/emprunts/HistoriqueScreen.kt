@@ -29,13 +29,18 @@ private enum class Filtre(val libelle: String) { TOUS("Tous"), EN_COURS("En cour
 /** Historique de tous les emprunts, avec un filtre. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HistoriqueScreen(onRetour: () -> Unit, vm: EmpruntsViewModel = viewModel()) {
+fun HistoriqueScreen(
+    onRetour: () -> Unit,
+    bottomBar: @Composable () -> Unit = {},
+    vm: EmpruntsViewModel = viewModel(),
+) {
     val etat by vm.etat.collectAsState()
     var filtre by remember { mutableStateOf(Filtre.TOUS) }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
-        topBar = { BarreEcran("Historique des emprunts", onRetour) }
+        topBar = { BarreEcran("Historique des emprunts", onRetour) },
+        bottomBar = bottomBar
     ) { padding ->
         Box(Modifier.padding(padding)) {
             EtatEcran(etat, onReessayer = vm::charger) { tous ->
@@ -45,6 +50,7 @@ fun HistoriqueScreen(onRetour: () -> Unit, vm: EmpruntsViewModel = viewModel()) 
                     Filtre.RENDUS -> tous.filter { it.estRendu }
                 }
                 Column {
+                    BandeauDonneesTest()
                     Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Filtre.entries.forEach { f ->
                             FilterChip(selected = filtre == f, onClick = { filtre = f }, label = { Text(f.libelle) })
