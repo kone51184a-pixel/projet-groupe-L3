@@ -78,7 +78,7 @@ internal fun com.alikone.myapplication.data.model.Livre.toM5Livre() = Livre(
     exemplairesDisponibles = exemplairesDisponibles,
 )
 
-// Les modèles M1 ne contiennent pas adresse, carte, date d'inscription ni statut.
+// Les modèles M1 ne contiennent pas adresse, date d'inscription ni statut (le numéro de carte est fourni par l'API).
 internal fun com.alikone.myapplication.data.model.Lecteur.toM5Lecteur() = Lecteur(
     id = id.toLong(),
     nomComplet = listOfNotNull(
@@ -87,4 +87,5 @@ internal fun com.alikone.myapplication.data.model.Lecteur.toM5Lecteur() = Lecteu
     ).joinToString(" ").ifBlank { "Lecteur" },
     email = email,
     telephone = telephone,
+    numeroCarte = numeroCarte?.takeIf(String::isNotBlank),
 )

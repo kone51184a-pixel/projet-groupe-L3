@@ -35,7 +35,7 @@ interface ApiService {
     @POST("logout")
     suspend fun logout(): Response<ApiResponse<Unit>>
 
-    // ----- Catalogue et lecteurs (routes de M3, a confirmer) -----
+    // ----- Catalogue et lecteurs (GET /livres pour tout utilisateur connecte, GET /lecteurs reserve au bibliothecaire) -----
     @GET("livres")
     suspend fun livres(@Query("recherche") recherche: String? = null): Response<ApiResponse<List<Livre>>>
 
@@ -45,7 +45,7 @@ interface ApiService {
     @GET("lecteurs")
     suspend fun lecteurs(): Response<ApiResponse<List<Lecteur>>>
 
-    // ----- Emprunts (routes de M4, a confirmer) -----
+    // ----- Emprunts (routes de M4, reservees au bibliothecaire) -----
     @GET("emprunts")
     suspend fun emprunts(): Response<ApiResponse<List<Emprunt>>>
 
