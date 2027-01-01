@@ -29,7 +29,8 @@ data class Lecteur(
     val nom: String,
     val prenom: String? = null,
     val email: String? = null,
-    val telephone: String? = null
+    val telephone: String? = null,
+    @SerializedName("numero_carte") val numeroCarte: String? = null
 )
 
 data class Emprunt(
