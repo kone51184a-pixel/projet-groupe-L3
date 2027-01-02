@@ -38,16 +38,8 @@ class M1LibraryRepositoryAdapter(
     override suspend fun getLecteurs(): ApiResult<List<Lecteur>> =
         bibliotheque.lecteurs().toM5Result { lecteurs -> lecteurs.map { it.toM5Lecteur() } }
 
-    // M1 n'a pas de route GET /api/lecteurs/{id} : on cherche dans la liste chargée.
     override suspend fun getLecteur(id: Long): ApiResult<Lecteur> =
-        when (val resultat = bibliotheque.lecteurs()) {
-            is Resultat.Succes -> {
-                val lecteur = resultat.donnees.firstOrNull { it.id.toLong() == id }?.toM5Lecteur()
-                if (lecteur != null) ApiResult.Success(lecteur)
-                else ApiResult.Error("Lecteur introuvable.")
-            }
-            is Resultat.Erreur -> ApiResult.Error(resultat.message)
-        }
+        bibliotheque.lecteur(id.toInt()).toM5Result { it.toM5Lecteur() }
 
     private inline fun <T, R> Resultat<T>.toM5Result(transform: (T) -> R): ApiResult<R> = when (this) {
         is Resultat.Succes -> runCatching { ApiResult.Success(transform(donnees)) }

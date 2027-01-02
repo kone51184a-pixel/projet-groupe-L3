@@ -16,6 +16,8 @@ class BibliothequeRepository(private val api: ApiService) {
 
     suspend fun lecteurs(): Resultat<List<Lecteur>> = appelApi { api.lecteurs() }
 
+    suspend fun lecteur(id: Int): Resultat<Lecteur> = appelApi { api.lecteur(id) }
+
     suspend fun emprunts(): Resultat<List<Emprunt>> = appelApi { api.emprunts() }
 
     suspend fun retards(): Resultat<List<Emprunt>> = appelApi { api.retards() }
