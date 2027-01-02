@@ -112,6 +112,26 @@ class M1LibraryRepositoryAdapterMappingTest {
     }
 
     @Test
+    fun `lecteur M1 avec numero de carte conserve la carte fournie par l API`() {
+        val lecteur = Lecteur(
+            id = 1,
+            nom = "Alice Benali",
+            prenom = null,
+            email = "alice.benali@etudiant.fr",
+            telephone = null,
+            numeroCarte = "CARD-2026-001",
+        ).toM5Lecteur()
+
+        assertEquals("Alice Benali", lecteur.nomComplet)
+        assertEquals("CARD-2026-001", lecteur.numeroCarte)
+        assertEquals("alice.benali@etudiant.fr", lecteur.email)
+        assertNull(lecteur.telephone)
+        assertNull(lecteur.adresse)
+        assertNull(lecteur.dateInscription)
+        assertNull(lecteur.statut)
+    }
+
+    @Test
     fun `lecteur M1 sans prenom ni nom recoit un libelle par defaut`() {
         val sansPrenom = Lecteur(id = 6, nom = "Kone", prenom = null).toM5Lecteur()
         assertEquals("Kone", sansPrenom.nomComplet)

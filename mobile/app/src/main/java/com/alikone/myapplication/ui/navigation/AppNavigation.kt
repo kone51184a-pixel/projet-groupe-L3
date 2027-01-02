@@ -65,6 +65,9 @@ fun LibraryApp(container: AppContainer) {
         }
     }
 
+    // Lecture, emprunts et historique sont reserves aux bibliothecaires par l'API.
+    fun roleCourant(): String = container.currentUser?.role.orEmpty()
+
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -120,6 +123,7 @@ fun LibraryApp(container: AppContainer) {
                     LibraryBottomBar(
                         currentRoute = Routes.CATALOGUE,
                         onNavigate = navigateToTab,
+                        role = roleCourant(),
                     )
                 },
             )
@@ -140,6 +144,7 @@ fun LibraryApp(container: AppContainer) {
                     LibraryBottomBar(
                         currentRoute = Routes.LECTEURS,
                         onNavigate = navigateToTab,
+                        role = roleCourant(),
                     )
                 },
             )
@@ -152,6 +157,7 @@ fun LibraryApp(container: AppContainer) {
                     LibraryBottomBar(
                         currentRoute = Routes.EMPRUNTS,
                         onNavigate = navigateToTab,
+                        role = roleCourant(),
                     )
                 },
             )
@@ -164,6 +170,7 @@ fun LibraryApp(container: AppContainer) {
                     LibraryBottomBar(
                         currentRoute = Routes.HISTORIQUE,
                         onNavigate = navigateToTab,
+                        role = roleCourant(),
                     )
                 },
             )
@@ -176,6 +183,7 @@ fun LibraryApp(container: AppContainer) {
                     LibraryBottomBar(
                         currentRoute = Routes.RETARDS,
                         onNavigate = navigateToTab,
+                        role = roleCourant(),
                     )
                 },
             )
@@ -221,7 +229,9 @@ fun LibraryApp(container: AppContainer) {
 fun LibraryBottomBar(
     currentRoute: String,
     onNavigate: (String) -> Unit,
+    role: String,
 ) {
+    val estBibliothecaire = role.equals("bibliothecaire", ignoreCase = true)
     NavigationBar {
         NavigationBarItem(
             selected = currentRoute == Routes.CATALOGUE,
@@ -229,6 +239,7 @@ fun LibraryBottomBar(
             icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
             label = { Text("Catalogue") },
         )
+        if (!estBibliothecaire) return@NavigationBar
         NavigationBarItem(
             selected = currentRoute == Routes.LECTEURS,
             onClick = { onNavigate(Routes.LECTEURS) },

@@ -45,6 +45,9 @@ interface ApiService {
     @GET("lecteurs")
     suspend fun lecteurs(): Response<ApiResponse<List<Lecteur>>>
 
+    @GET("lecteurs/{id}")
+    suspend fun lecteur(@Path("id") id: Int): Response<ApiResponse<Lecteur>>
+
     // ----- Emprunts (routes de M4, reservees au bibliothecaire) -----
     @GET("emprunts")
     suspend fun emprunts(): Response<ApiResponse<List<Emprunt>>>
